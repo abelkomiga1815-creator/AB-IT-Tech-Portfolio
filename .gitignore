@@ -22,3 +22,16 @@ coverage/
 .vscode/
 .idea/
 .DS_Store
+
+# postgresql data directories (never commit the database cluster)
+pgdata/
+*.pgdata
+postgres/
+.backup
+.dump
+backups/
+*.backup
+
+# local logs
+*.log
+logs/

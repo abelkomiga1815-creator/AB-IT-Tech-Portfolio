@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.test import override_settings
 
 from core.testing import PASSWORD, BaseAPITestCase, client_for, create_admin, create_regular_user
@@ -10,8 +11,13 @@ class AuthenticationTests(BaseAPITestCase):
         super().setUp()
         self.admin = create_admin()
 
-    def login(self, username="admin", password=PASSWORD):
-        return self.client.post(f"{API}/auth/login/", {"username": username, "password": password}, format="json")
+    def login(self, username="admin", password=PASSWORD, **extra):
+        return self.client.post(
+            f"{API}/auth/login/",
+            {"username": username, "password": password},
+            format="json",
+            **extra,
+        )
 
     def test_admin_can_login_and_receives_tokens(self):
         response = self.login()
@@ -60,6 +66,35 @@ class AuthenticationTests(BaseAPITestCase):
         statuses = [self.login(password="wrong").status_code for _ in range(6)]
         self.assertEqual(statuses[:5], [401] * 5)
         self.assertEqual(statuses[5], 429)
+
+    def test_login_throttle_returns_retry_after_and_resets(self):
+        responses = [self.login(password="wrong") for _ in range(6)]
+        self.assertEqual([r.status_code for r in responses[:5]], [401] * 5)
+        self.assertEqual(responses[5].status_code, 429)
+        self.assertIn("Retry-After", responses[5].headers)
+        # Clearing the throttle cache simulates the retry window elapsing.
+        cache.clear()
+        response = self.login(password="wrong")
+        self.assertEqual(response.status_code, 401)
+
+    def test_login_throttle_is_keyed_by_ip(self):
+        ip_a = "1.2.3.4"
+        ip_b = "5.6.7.8"
+        for _ in range(5):
+            self.assertEqual(
+                self.login(password="wrong", HTTP_X_FORWARDED_FOR=ip_a).status_code,
+                401,
+            )
+        # IP A hits the limit on the 6th attempt.
+        self.assertEqual(
+            self.login(password="wrong", HTTP_X_FORWARDED_FOR=ip_a).status_code,
+            429,
+        )
+        # IP B has its own bucket and is not yet throttled.
+        self.assertEqual(
+            self.login(password="wrong", HTTP_X_FORWARDED_FOR=ip_b).status_code,
+            401,
+        )
 
     def test_passwords_are_hashed(self):
         self.assertNotEqual(self.admin.password, PASSWORD)

@@ -48,10 +48,24 @@ cp frontend/.env.local.example frontend/.env.local
 
 ```bash
 sudo systemctl enable --now postgresql
-DB_PASSWORD='the-same-password-as-POSTGRES_PASSWORD' ./infrastructure/scripts/setup-postgres.sh
+pg_lsclusters
 ```
 
-The script creates the role and database from your `.env` names (defaults `ab_portfolio`) and grants `CREATEDB`, which Django needs to create its temporary test database.
+Verify that `18/main` is **online** on port **5432**. If it is down:
+
+```bash
+sudo pg_ctlcluster 18 main start
+pg_isready -h 127.0.0.1 -p 5432
+```
+
+Then create the database role and database:
+
+```bash
+sudo -u postgres psql -c "CREATE USER ab_portfolio WITH PASSWORD 'the-same-password-as-POSTGRES_PASSWORD' CREATEDB;"
+sudo -u postgres psql -c "CREATE DATABASE ab_portfolio OWNER ab_portfolio;"
+```
+
+Replace `the-same-password-as-POSTGRES_PASSWORD` with the value of `POSTGRES_PASSWORD` from your `.env`.
 
 ## 3. Backend (Django API on port 8000)
 
@@ -62,10 +76,17 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 
+python manage.py check_db          # verify PostgreSQL connectivity before migrating
 python manage.py migrate
-python manage.py createsuperuser          # creates the first administrator (is_staff + superuser)
-python manage.py seed_demo_data           # OPTIONAL: clearly-labelled demo content (remove with --clear)
+python manage.py createsuperuser   # creates the first administrator (is_staff + superuser)
+python manage.py seed_demo_data    # OPTIONAL: clearly-labelled demo content (remove with --clear)
 python manage.py runserver 0.0.0.0:8000
+```
+
+Or use the convenience script:
+
+```bash
+cd backend && ./start.sh
 ```
 
 - API root: <http://localhost:8000/api/v1/>
@@ -115,6 +136,39 @@ docker compose exec backend python manage.py createsuperuser
 ```
 
 Frontend: <http://localhost:3000> - API: <http://localhost:8000/api/v1/> - Docs: <http://localhost:8000/api/docs/>
+
+## Troubleshooting
+
+### "Connection refused on port 5433" or "Connection refused on port 5432"
+
+1. Verify PostgreSQL is running on the correct port:
+
+   ```bash
+   pg_lsclusters
+   pg_isready -h 127.0.0.1 -p 5432
+   ```
+
+2. If the cluster is down, start it:
+
+   ```bash
+   sudo pg_ctlcluster 18 main start
+   ```
+
+3. Check your `.env` for the correct database settings:
+
+   ```env
+   POSTGRES_HOST=127.0.0.1
+   POSTGRES_PORT=5432
+   ```
+
+4. Verify Django can connect:
+
+   ```bash
+   cd backend && source .venv/bin/activate
+   python manage.py check_db
+   ```
+
+5. Ensure no stale `start.sh` is starting PostgreSQL on port 5433. The `start.sh` script now uses port 5432 and the system cluster.
 
 ## Environment variables
 

@@ -98,10 +98,52 @@ AUTH_USER_MODEL = "accounts.User"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Database -------------------------------------------------------------
+def _validate_database_config():
+    """Validate database configuration and raise ImproperlyConfigured on problems."""
+    if env_bool("USE_SQLITE", False):
+        return
+
+    db_name = env("POSTGRES_DB", "ab_portfolio")
+    db_user = env("POSTGRES_USER", "ab_portfolio")
+    db_host = env("POSTGRES_HOST", "localhost")
+    db_port = env("POSTGRES_PORT", "5432")
+
+    if not db_name:
+        raise ImproperlyConfigured("POSTGRES_DB must be set.")
+    if not db_user:
+        raise ImproperlyConfigured("POSTGRES_USER must be set.")
+    if not db_host:
+        raise ImproperlyConfigured("POSTGRES_HOST must be set.")
+    if not db_port:
+        raise ImproperlyConfigured("POSTGRES_PORT must be set.")
+
+    try:
+        int(db_port)
+    except (TypeError, ValueError):
+        raise ImproperlyConfigured(
+            f"POSTGRES_PORT must be a valid port number, got: {db_port!r}"
+        )
+
+    if not env("POSTGRES_PASSWORD"):
+        if not (DEBUG or TESTING):
+            raise ImproperlyConfigured(
+                "POSTGRES_PASSWORD must be set when DJANGO_DEBUG is false."
+            )
+
+    if db_host == "localhost":
+        import warnings
+        warnings.warn(
+            "POSTGRES_HOST=localhost may use Unix sockets instead of TCP. "
+            "Use POSTGRES_HOST=127.0.0.1 for a guaranteed TCP connection.",
+            stacklevel=2,
+        )
+
+
 if env_bool("USE_SQLITE", False):
     # Convenience for quick local checks only. PostgreSQL is the supported database.
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 else:
+    _validate_database_config()
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",

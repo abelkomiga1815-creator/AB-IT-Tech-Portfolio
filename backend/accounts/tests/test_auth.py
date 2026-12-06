@@ -26,6 +26,33 @@ class AuthenticationTests(BaseAPITestCase):
         self.assertIn("refresh", response.data)
         self.assertEqual(response.data["user"]["username"], "admin")
 
+    def test_existing_case_sensitive_superuser_names_can_login(self):
+        User = self.admin.__class__
+        for username in ("abel", "Abel"):
+            User.objects.create_superuser(
+                username=username,
+                email=f"{username}@example.com",
+                password=PASSWORD,
+            )
+
+        for username in ("abel", "Abel"):
+            with self.subTest(username=username):
+                response = self.login(username=username)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.data["user"]["username"], username)
+
+    def test_local_frontend_dev_port_is_allowed_by_cors(self):
+        for origin in ("http://localhost:3002", "http://127.0.0.1:3002"):
+            with self.subTest(origin=origin):
+                response = self.client.options(
+                    f"{API}/auth/login/",
+                    HTTP_ORIGIN=origin,
+                    HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+                    HTTP_ACCESS_CONTROL_REQUEST_HEADERS="content-type",
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response["Access-Control-Allow-Origin"], origin)
+
     def test_wrong_password_is_rejected(self):
         self.assertEqual(self.login(password="nope").status_code, 401)
 

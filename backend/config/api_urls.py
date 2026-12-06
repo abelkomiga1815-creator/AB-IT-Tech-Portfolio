@@ -1,5 +1,6 @@
 """All routes under /api/v1/."""
-from django.urls import include, path
+from django.urls import include, path, re_path
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter, SimpleRouter
 
 from categories.views import AdminCategoryViewSet, PublicCategoryViewSet
@@ -16,6 +17,11 @@ admin_router = SimpleRouter()
 admin_router.register("projects", AdminProjectViewSet, basename="admin-project")
 admin_router.register("categories", AdminCategoryViewSet, basename="admin-category")
 
+# Public API endpoint for Corporate Website integration — published projects only.
+# This endpoint is read-only, requires no authentication, and filters to publication_status="published".
+public_api_router = DefaultRouter()
+public_api_router.register("projects", PublicProjectViewSet, basename="public-project")
+
 urlpatterns = [
     path("health/", HealthView.as_view(), name="health"),
     path("auth/", include("accounts.urls")),
@@ -25,4 +31,5 @@ urlpatterns = [
     path("admin/images/<int:pk>/", GalleryImageDetailView.as_view(), name="admin-image-detail"),
     path("admin/", include(admin_router.urls)),
     path("", include(public_router.urls)),
+    path("public/", include(public_api_router.urls)),
 ]

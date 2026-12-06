@@ -1,7 +1,17 @@
 # API documentation
 
-Base URL: `/api/v1/`. Interactive docs: `/api/docs/` (Swagger UI), `/api/redoc/`, schema `/api/schema/`.
+Local development base URL: `http://127.0.0.1:8002/api/v1/`. Interactive docs: `http://127.0.0.1:8002/api/docs/` (Swagger UI), `http://127.0.0.1:8002/api/redoc/`, schema `http://127.0.0.1:8002/api/schema/`.
 Lists use `{count, next, previous, results}`. Errors use DRF format: `{"field": ["message"]}` or `{"detail": "message"}`.
+
+Quick local checks:
+
+```bash
+curl http://127.0.0.1:8002/api/v1/health/
+curl http://127.0.0.1:8002/api/v1/public/projects/
+curl http://127.0.0.1:8002/api/v1/public/projects/<slug>/
+```
+
+Set `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8002/api/v1` in the frontend environment. Login, token refresh, logout, and admin requests all use the same centralized API client base URL.
 
 ## Public (no authentication, published projects only)
 

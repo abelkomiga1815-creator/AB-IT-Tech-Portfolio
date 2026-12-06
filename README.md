@@ -67,7 +67,7 @@ sudo -u postgres psql -c "CREATE DATABASE ab_portfolio OWNER ab_portfolio;"
 
 Replace `the-same-password-as-POSTGRES_PASSWORD` with the value of `POSTGRES_PASSWORD` from your `.env`.
 
-## 3. Backend (Django API on port 8000)
+## 3. Backend (Django API on port 8002)
 
 ```bash
 cd backend
@@ -80,7 +80,7 @@ python manage.py check_db          # verify PostgreSQL connectivity before migra
 python manage.py migrate
 python manage.py createsuperuser   # creates the first administrator (is_staff + superuser)
 python manage.py seed_demo_data    # OPTIONAL: clearly-labelled demo content (remove with --clear)
-python manage.py runserver 0.0.0.0:8000
+python manage.py runserver 127.0.0.1:8002
 ```
 
 Or use the convenience script:
@@ -89,9 +89,9 @@ Or use the convenience script:
 cd backend && ./start.sh
 ```
 
-- API root: <http://localhost:8000/api/v1/>
-- Swagger UI: <http://localhost:8000/api/docs/> - ReDoc: <http://localhost:8000/api/redoc/> - OpenAPI: `/api/schema/`
-- Health check: <http://localhost:8000/api/v1/health/>
+- API root: <http://127.0.0.1:8002/api/v1/>
+- Swagger UI: <http://127.0.0.1:8002/api/docs/> - ReDoc: <http://127.0.0.1:8002/api/redoc/> - OpenAPI: `/api/schema/`
+- Health check: <http://127.0.0.1:8002/api/v1/health/>
 
 There is **no public admin registration**. Administrators are created only with `createsuperuser` or the non-interactive helper:
 
@@ -99,7 +99,7 @@ There is **no public admin registration**. Administrators are created only with 
 ADMIN_USERNAME=admin ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD='a-strong-password' python manage.py create_portfolio_admin
 ```
 
-## 4. Frontend (Next.js on port 3000)
+## 4. Frontend (Next.js on port 3002)
 
 ```bash
 cd frontend
@@ -107,8 +107,8 @@ npm install
 npm run dev
 ```
 
-- Public site: <http://localhost:3000>
-- Admin dashboard: <http://localhost:3000/admin> (sign in with the administrator you created)
+- Public site: <http://localhost:3002>
+- Admin dashboard: <http://localhost:3002/admin> (sign in with the administrator you created)
 
 ## 5. Running the tests
 
@@ -135,7 +135,7 @@ docker compose up --build
 docker compose exec backend python manage.py createsuperuser
 ```
 
-Frontend: <http://localhost:3000> - API: <http://localhost:8000/api/v1/> - Docs: <http://localhost:8000/api/docs/>
+Frontend: <http://localhost:3000> - API: <http://127.0.0.1:8002/api/v1/> - Docs: <http://127.0.0.1:8002/api/docs/>
 
 ## Troubleshooting
 

@@ -28,7 +28,7 @@ export const AUTH_EXPIRED_EVENT = "abit:auth-expired";
 
 /** Browser requests use NEXT_PUBLIC_API_BASE_URL; server-side rendering may use API_INTERNAL_BASE_URL. */
 export function apiBaseUrl(): string {
-  const publicUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+  const publicUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8002/api/v1";
   if (typeof window === "undefined") {
     return (process.env.API_INTERNAL_BASE_URL || publicUrl).replace(/\/$/, "");
   }

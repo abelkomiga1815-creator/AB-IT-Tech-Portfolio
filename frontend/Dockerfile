@@ -6,7 +6,7 @@ RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 FROM node:22-alpine AS builder
 WORKDIR /app
-ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
+ARG NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8002/api/v1
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ARG NEXT_PUBLIC_COMPANY_NAME="AB IT Tech Solution"
 ARG NEXT_PUBLIC_CONTACT_EMAIL=""

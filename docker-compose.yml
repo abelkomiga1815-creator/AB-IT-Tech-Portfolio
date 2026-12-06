@@ -24,11 +24,12 @@ services:
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      DJANGO_PORT: ${DJANGO_PORT:-8002}
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "8000:8000"
+      - "${DJANGO_PORT:-8002}:${DJANGO_PORT:-8002}"
     volumes:
       - media_data:/app/media
 
@@ -36,7 +37,7 @@ services:
     build:
       context: ./frontend
       args:
-        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://127.0.0.1:8002/api/v1}
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
         NEXT_PUBLIC_COMPANY_NAME: ${NEXT_PUBLIC_COMPANY_NAME:-AB IT Tech Solution}
         NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
@@ -45,7 +46,7 @@ services:
     restart: unless-stopped
     environment:
       # Server-side rendering talks to the backend over the internal Docker network.
-      API_INTERNAL_BASE_URL: http://backend:8000/api/v1
+      API_INTERNAL_BASE_URL: http://backend:${DJANGO_PORT:-8002}/api/v1
     depends_on:
       - backend
     ports:

@@ -1,6 +1,7 @@
 from datetime import date
 
 from categories.models import Category
+from django.test import override_settings
 from core.testing import BaseAPITestCase
 from gallery.models import ProjectImage
 from projects.models import Project
@@ -42,6 +43,20 @@ class PublicProjectApiTests(BaseAPITestCase):
         self.assertNotIn("publication_status", item)
         self.assertNotIn("display_order", item)
         self.assertNotIn("description", item)
+
+    def test_corporate_public_routes_are_read_only_and_published_only(self):
+        published = make_project("Visible")
+        draft = make_project("Hidden", published=False)
+
+        listing = self.client.get(f"{API}/public/projects/")
+        self.assertEqual(listing.status_code, 200)
+        self.assertEqual([item["slug"] for item in listing.data["results"]], [published.slug])
+        self.assertEqual(self.client.get(f"{API}/public/projects/{published.slug}/").status_code, 200)
+        self.assertEqual(self.client.get(f"{API}/public/projects/{draft.slug}/").status_code, 404)
+        self.assertEqual(
+            self.client.post(f"{API}/public/projects/", {"title": "No write"}, format="json").status_code,
+            405,
+        )
 
     def test_filter_by_category_slug(self):
         make_project("A", category=self.web)
@@ -104,6 +119,7 @@ class PublicProjectApiTests(BaseAPITestCase):
             make_project(f"F{i}", featured=True)
         self.assertEqual(len(self.client.get(f"{API}/projects/featured/", {"limit": 2}).data), 2)
 
+    @override_settings(MEDIA_URL="http://127.0.0.1:8002/media/")
     def test_detail_includes_full_content_images_and_related(self):
         project = make_project(
             "Main",
@@ -123,6 +139,10 @@ class PublicProjectApiTests(BaseAPITestCase):
         self.assertEqual((data["objectives"], data["problem_statement"], data["solution"]), ("Obj", "Prob", "Sol"))
         self.assertEqual(data["completion_date"], "2026-03-01")
         self.assertEqual(data["images"][0]["caption"], "Cap")
+        self.assertEqual(
+            data["images"][0]["image"],
+            "http://127.0.0.1:8002/media/projects/gallery/x.png",
+        )
         self.assertEqual([p["title"] for p in data["related_projects"]], ["Sibling"])
 
     def test_unknown_slug_returns_404(self):

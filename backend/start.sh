@@ -81,5 +81,7 @@ python manage.py check
 echo "==> Applying unapplied migrations (no-op if none)..."
 python manage.py migrate
 
-echo "==> Starting Django development server on 127.0.0.1:8000..."
-python manage.py runserver 127.0.0.1:8000
+DJANGO_PORT="${DJANGO_PORT:-$(grep -m1 '^DJANGO_PORT=' "${PROJECT_ROOT}/.env" 2>/dev/null | cut -d= -f2-)}"
+DJANGO_PORT="${DJANGO_PORT:-8002}"
+echo "==> Starting Django development server on 127.0.0.1:${DJANGO_PORT}..."
+python manage.py runserver "127.0.0.1:${DJANGO_PORT}"

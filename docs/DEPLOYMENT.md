@@ -12,7 +12,7 @@
 
 ## Docker Compose
 
-`docker-compose.yml` runs PostgreSQL, the API (gunicorn, migrations + collectstatic on start) and the standalone Next.js server. For production put a TLS-terminating proxy in front and keep ports 8000/3000 private. The shipped compose file is a solid starting point, not a hardened orchestration setup.
+`docker-compose.yml` runs PostgreSQL, the API (gunicorn, migrations + collectstatic on start) and the standalone Next.js server. The API listens on port `8002` by default (configurable via `DJANGO_PORT`); for production put a TLS-terminating proxy in front and keep the API and frontend ports private. The shipped compose file is a solid starting point, not a hardened orchestration setup.
 
 ## Rate limiting note
 

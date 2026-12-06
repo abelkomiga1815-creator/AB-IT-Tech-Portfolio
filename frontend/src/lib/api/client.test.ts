@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, request } from "./client";
+import { ApiError, apiBaseUrl, request } from "./client";
 import { getAccessToken, setTokens } from "./tokens";
 
 function jsonResponse(body: unknown, status = 200) {
@@ -14,7 +14,15 @@ describe("api client", () => {
     vi.stubGlobal("fetch", fetchMock);
     fetchMock.mockReset();
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("defaults to the isolated local backend port", () => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
+    expect(apiBaseUrl()).toBe("http://127.0.0.1:8002/api/v1");
+  });
 
   it("returns parsed JSON and builds the query string", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ ok: true }));
@@ -32,11 +40,24 @@ describe("api client", () => {
     await expect(request("/admin/dashboard/")).rejects.toMatchObject({ name: "ApiError", status: 403, message: "Nope" });
   });
 
+  it("preserves invalid-credential errors instead of showing a connection error", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ detail: "No active account found with the given credentials" }, 401));
+    await expect(request("/auth/login/", { method: "POST", body: { username: "abel", password: "wrong" } }))
+      .rejects.toMatchObject({
+        name: "ApiError",
+        status: 401,
+        message: "No active account found with the given credentials",
+      });
+  });
+
   it("turns network failures into a friendly ApiError", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
     const error = await request("/projects/").catch((e) => e);
     expect(error).toBeInstanceOf(ApiError);
-    expect(error.status).toBe(0);
+    expect(error).toMatchObject({
+      status: 0,
+      message: "Cannot reach the server. Check your connection and try again.",
+    });
   });
 
   it("refreshes the access token once on 401 and retries", async () => {

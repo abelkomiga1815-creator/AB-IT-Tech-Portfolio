@@ -13,6 +13,6 @@ RUN chmod +x docker-entrypoint.sh \
     && chown -R app:app /app
 USER app
 
-EXPOSE 8000
+EXPOSE 8002
 ENTRYPOINT ["./docker-entrypoint.sh"]
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "60", "--access-logfile", "-"]
+CMD ["sh", "-c", "exec gunicorn config.wsgi:application --bind 0.0.0.0:${DJANGO_PORT:-8002} --workers 3 --timeout 60 --access-logfile -"]

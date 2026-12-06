@@ -264,9 +264,15 @@ SPECTACULAR_SETTINGS = {
 }
 
 # --- CORS / CSRF ---------------------------------------------------------
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
+CORS_ALLOWED_ORIGINS = env_list(
+    "CORS_ALLOWED_ORIGINS",
+    "http://localhost:3000,http://localhost:3002,http://127.0.0.1:3002",
+)
 CORS_ALLOW_CREDENTIALS = False  # JWT is sent in the Authorization header, not cookies.
-CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "http://localhost:3000")
+CSRF_TRUSTED_ORIGINS = env_list(
+    "CSRF_TRUSTED_ORIGINS",
+    "http://localhost:3000,http://localhost:3002,http://127.0.0.1:3002",
+)
 
 # --- Production hardening (defaults follow DEBUG; override via env) ------
 SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", not DEBUG)

@@ -15,10 +15,14 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
-export const changePassword = (currentPassword: string, newPassword: string) =>
+export const changePassword = (
+  currentPassword: string,
+  newPassword: string,
+  newPasswordConfirm: string,
+) =>
   request<{ detail: string }>("/auth/change-password/", {
     method: "POST",
-    body: { current_password: currentPassword, new_password: newPassword },
+    body: { current_password: currentPassword, new_password: newPassword, new_password_confirm: newPasswordConfirm },
     auth: true,
   });
 

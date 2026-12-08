@@ -7,7 +7,7 @@ export function Footer() {
     <footer className="mt-24 border-t border-white/5 bg-ink-900/40">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <Logo />
+          <Logo size="large" />
           <p className="mt-4 max-w-sm text-sm text-silver-400">
             Software, websites, mobile apps and management systems - built with care and documented in this portfolio.
           </p>

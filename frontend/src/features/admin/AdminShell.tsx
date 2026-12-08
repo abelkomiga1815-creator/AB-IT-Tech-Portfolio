@@ -49,7 +49,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="px-5 py-5">
-        <Logo />
+        <Logo size="large" />
         <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.25em] text-silver-500">Admin console</p>
       </div>
       <nav aria-label="Admin" className="flex-1 space-y-1 px-3">
@@ -97,7 +97,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
       <aside className="sticky top-0 hidden h-screen border-r border-white/5 bg-ink-900/70 lg:block">{sidebar}</aside>
       <div className="flex items-center justify-between border-b border-white/5 bg-ink-900/80 px-4 py-3 lg:hidden">
-        <Logo />
+        <Logo size="large" />
         <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)} className="rounded-md p-2 text-silver-200 hover:bg-white/5">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>

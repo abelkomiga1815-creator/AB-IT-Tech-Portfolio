@@ -73,7 +73,7 @@ export function ChangePasswordForm() {
       }
       setSubmitting(true);
       try {
-        await changePassword(currentPassword, newPassword);
+        await changePassword(currentPassword, newPassword, confirmPassword);
         window.alert("Your password has been changed successfully.");
         setCurrentPassword("");
         setNewPassword("");

@@ -9,12 +9,18 @@ import type {
 import { request, type Query } from "./client";
 import { clearTokens, getRefreshToken, setTokens } from "./tokens";
 
-// ---------- auth ----------
-interface LoginResponse {
+export interface LoginResponse {
   access: string;
   refresh: string;
   user: AuthUser;
 }
+
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  request<{ detail: string }>("/auth/change-password/", {
+    method: "POST",
+    body: { current_password: currentPassword, new_password: newPassword },
+    auth: true,
+  });
 
 export async function login(username: string, password: string): Promise<AuthUser> {
   const data = await request<LoginResponse>("/auth/login/", { method: "POST", body: { username, password } });

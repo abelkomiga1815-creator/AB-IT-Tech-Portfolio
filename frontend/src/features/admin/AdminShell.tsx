@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { ExternalLink, FolderTree, LayoutDashboard, LogOut, Menu, PlusCircle, Layers, X } from "lucide-react";
+import { ExternalLink, FolderTree, LayoutDashboard, LogOut, Menu, PlusCircle, Layers, X, Key } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { LoadingState } from "@/components/ui/States";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -67,7 +67,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </nav>
-      <div className="space-y-1 border-t border-white/5 p-3">
+<div className="space-y-1 border-t border-white/5 p-3">
         <Link href="/" target="_blank" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-silver-400 hover:bg-white/5 hover:text-white">
           <ExternalLink className="h-4 w-4" aria-hidden /> View public site
         </Link>
@@ -81,8 +81,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
         >
           <LogOut className="h-4 w-4" aria-hidden /> Sign out
         </button>
+        <button
+          type="button"
+          onClick={() => router.replace("/admin/change-password")}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-silver-400 hover:bg-white/5 hover:text-white"
+        >
+          <Key className="h-4 w-4" aria-hidden /> Change Password
+        </button>
         <p className="truncate px-3 pt-2 text-xs text-silver-500">Signed in as {user?.username}</p>
-      </div>
+</div>
     </div>
   );
 
